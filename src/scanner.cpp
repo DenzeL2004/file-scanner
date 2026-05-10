@@ -1,8 +1,8 @@
 #include "scanner.h"
 
 #include <filesystem>
-#include <algorithm>
-#include <cctype>
+
+#include "utils.h"
 
 namespace fs = std::filesystem;
 
@@ -14,12 +14,6 @@ Scanner::Scanner(const std::string& path) : path_(path) {
     if (!fs::is_directory(path)) {
         throw std::invalid_argument("Path is not a directory: " + path);
     }
-}
-
-static std::string toLowerString(std::string str) {
-    std::transform(str.begin(), str.end(), str.begin(),
-                   [](unsigned char c){ return std::tolower(c); });
-    return str;
 }
 
 std::vector<std::string> Scanner::Scan(const std::string& ext) const {
@@ -38,5 +32,28 @@ std::vector<std::string> Scanner::Scan(const std::string& ext) const {
     }
 
     return matches;
+}
+
+Scanner::FileGroups Scanner::ScanAll(const std::vector<std::string>& exts) const {
+
+    FileGroups result;
+    for (const auto& ext : exts) {
+        result[toLowerString(ext)];
+    }
+
+    for (const auto& entry : fs::recursive_directory_iterator(path_, fs::directory_options::skip_permission_denied)) {
+        if (entry.is_regular_file()) {
+            const std::string entry_ext = toLowerString(entry.path().extension().string());
+            auto found = result.find(entry_ext);
+            
+            if (found == result.end()) 
+                continue;
+
+            std::string entry_path = fs::relative(entry.path(), path_).string();
+            found->second.push_back(entry_path);
+        }
+    }
+
+    return result;
 }
 
