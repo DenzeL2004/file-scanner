@@ -7,14 +7,22 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 add_compile_options(-Wall -Wextra -Wpedantic)
 
-add_executable(file-scanner
-    src/main.cpp
+add_library(file-scanner-core STATIC
     src/scanner.cpp
     src/file_indexer.cpp
     src/utils.cpp
 )
 
-target_include_directories(file-scanner PRIVATE
+target_include_directories(file-scanner-core PUBLIC
     src
     include
 )
+
+add_executable(file-scanner src/main.cpp)
+target_link_libraries(file-scanner PRIVATE file-scanner-core)
+
+option(BUILD_TESTS ON)
+if(BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(test)
+endif()

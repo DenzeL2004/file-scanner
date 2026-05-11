@@ -25,8 +25,7 @@ std::vector<std::string> Scanner::Scan(const std::string& ext) const {
         if (entry.is_regular_file()) {
             const std::string entry_ext = toLowerString(entry.path().extension().string());
             if (entry_ext == ext_low) {
-                std::string entry_path = fs::relative(entry.path(), path_).string();
-                matches.push_back(entry_path);
+                matches.push_back(entry.path().filename().string());
             }
         }
     }
@@ -46,11 +45,10 @@ Scanner::FileGroups Scanner::ScanAll(const std::vector<std::string>& exts) const
             const std::string entry_ext = toLowerString(entry.path().extension().string());
             auto found = result.find(entry_ext);
             
-            if (found == result.end()) 
+            if (found == result.end())
                 continue;
 
-            std::string entry_path = fs::relative(entry.path(), path_).string();
-            found->second.push_back(entry_path);
+            found->second.push_back(entry.path().filename().string());
         }
     }
 
