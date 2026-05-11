@@ -11,7 +11,11 @@ add_library(file-scanner-core STATIC
     src/scanner.cpp
     src/file_indexer.cpp
     src/utils.cpp
+    src/http_server.cpp
 )
+
+find_package(Threads REQUIRED)
+target_link_libraries(file-scanner-core PUBLIC Threads::Threads)
 
 target_include_directories(file-scanner-core PUBLIC
     src
